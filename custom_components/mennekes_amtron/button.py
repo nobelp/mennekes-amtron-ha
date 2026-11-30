@@ -26,6 +26,7 @@ async def async_setup_entry(
         [
             AssignVehicleButton(hass, entry, device_info),
             RefreshHistoryButton(hass, entry, device_info),
+            ReloadFullHistoryButton(hass, entry, device_info),
             RefreshEventsButton(hass, entry, device_info),
         ]
     )
@@ -84,6 +85,17 @@ class RefreshHistoryButton(_AmtronButton):
 
     async def async_press(self) -> None:
         await self._entry_data["sessions"].async_request_refresh()
+
+
+class ReloadFullHistoryButton(_AmtronButton):
+    """Reads the whole history again and merges it into the stored sessions."""
+
+    _key = "reload_full_history"
+    _attr_name = "Reload full charging history"
+    _attr_icon = "mdi:database-refresh"
+
+    async def async_press(self) -> None:
+        await self._entry_data["sessions"].async_refresh_full_history()
 
 
 class RefreshEventsButton(_AmtronButton):

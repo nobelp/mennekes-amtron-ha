@@ -23,6 +23,9 @@ MODBUS_CONNECT_TIMEOUT = 5  # seconds
 API_EVENT_LIMIT = 300  # events fetched per call; the wallbox pages at 100 by default
 SESSION_PAGE_SIZE = 100  # the history endpoint returns at most 100 entries per call
 SESSION_MAX_PAGES = 100  # safety cap against endless paging (10,000 sessions)
+SESSION_HISTORY_START = "2024-01-01T00:00:00.000Z"  # earliest start of a full history read
+SESSION_STORAGE_VERSION = 1
+SESSION_STORAGE_KEY = f"{DOMAIN}.sessions_{{}}"  # formatted with the config entry id
 EVENT_LEVELS = ("All", "Information", "Error")
 FILTER_ALL = "All"
 

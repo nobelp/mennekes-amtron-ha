@@ -6,6 +6,7 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_CORE_CONFIG_UPDATE, Platform
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.storage import Store
 
 from .const import (
     DOMAIN,
@@ -20,6 +21,8 @@ from .const import (
     DEFAULT_API_PORT,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_PRICE_PER_KWH,
+    SESSION_STORAGE_KEY,
+    SESSION_STORAGE_VERSION,
 )
 from .coordinator import (
     ModbusDataCoordinator,
@@ -70,11 +73,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     vehicles: dict[str, str] = dict(entry.options.get(CONF_VEHICLES, {}))
 
     modbus_coord = ModbusDataCoordinator(hass, host, modbus_port, scan_interval)
-    session_coord = SessionDataCoordinator(hass, host, api_port, api_password, price)
+    session_coord = SessionDataCoordinator(
+        hass, host, api_port, api_password, price, entry.entry_id
+    )
     session_coord.set_vehicles(vehicles)
     events_coord = SystemEventsCoordinator(hass, host, api_port, api_password)
 
     await modbus_coord.async_config_entry_first_refresh()
+    # Local storage only: the stored charging history is shown without the wallbox.
+    await session_coord.async_load_stored()
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
         "modbus": modbus_coord,
@@ -146,3 +153,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         coordinators = hass.data[DOMAIN].pop(entry.entry_id)
         await coordinators["modbus"].async_close()
     return unload_ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Delete the stored charging history together with the integration."""
+    await Store(hass, SESSION_STORAGE_VERSION, SESSION_STORAGE_KEY.format(entry.entry_id)).async_remove()

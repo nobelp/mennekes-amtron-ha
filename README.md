@@ -159,7 +159,8 @@ brächte nichts. Die Buttons dafür:
 
 | Button | Wirkung |
 |---|---|
-| **Ladehistorie abrufen** (Reiter Konfiguration und History) | holt Sessions, Kosten und Monatssummen neu |
+| **Ladehistorie abrufen** (Reiter Konfiguration und History) | holt nur neue Sessions seit dem letzten Abruf und aktualisiert Kosten und Monatssummen |
+| **Reload full charging history** | liest die gesamte Historie der Wallbox erneut und fügt sie den gespeicherten Sessions hinzu (nichts geht verloren) |
 | **Aktualisieren** (Reiter Systemereignisse) | holt das Ereignisprotokoll neu |
 
 Sind noch keine Daten geladen, zeigen die Tabellen einen entsprechenden Hinweis statt leerer Zeilen.

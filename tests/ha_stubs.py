@@ -32,6 +32,24 @@ class DataUpdateCoordinator:
         self.name = name
 
 
+class FakeStore:
+    """In-memory stand-in for homeassistant.helpers.storage.Store; files live per key."""
+
+    files: dict[str, Any] = {}
+
+    def __init__(self, hass, version, key):
+        self.key = key
+
+    async def async_load(self):
+        return FakeStore.files.get(self.key)
+
+    async def async_save(self, data):
+        FakeStore.files[self.key] = data
+
+    async def async_remove(self):
+        FakeStore.files.pop(self.key, None)
+
+
 class CoordinatorEntity:
     """Stand-in base class; subscripting (CoordinatorEntity[...]) is allowed."""
 
@@ -117,6 +135,7 @@ def load_integration(monkeypatch) -> types.ModuleType:
     """Import the integration package with the stand-ins and return it."""
     FakeModbusClient.instances = []
     FakeModbusClient.connects_successfully = True
+    FakeStore.files = {}
 
     stand_ins = {
         "aiohttp": _module("aiohttp", ClientSession=object, ClientTimeout=lambda **_: None),
@@ -150,6 +169,7 @@ def load_integration(monkeypatch) -> types.ModuleType:
             CoordinatorEntity=CoordinatorEntity,
             UpdateFailed=UpdateFailed,
         ),
+        "homeassistant.helpers.storage": _module("homeassistant.helpers.storage", Store=FakeStore),
         "homeassistant.components": _module("homeassistant.components"),
         "homeassistant.components.sensor": _module(
             "homeassistant.components.sensor",

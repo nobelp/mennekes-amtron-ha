@@ -7,6 +7,7 @@ from typing import Any
 import aiohttp
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
@@ -24,10 +25,19 @@ from .const import (
     REG_SESSION_ENERGY,
     REG_SIGNALED_CURRENT,
     REG_VEHICLE_STATE,
+    SESSION_HISTORY_START,
     SESSION_MAX_PAGES,
     SESSION_PAGE_SIZE,
+    SESSION_STORAGE_KEY,
+    SESSION_STORAGE_VERSION,
 )
-from .session_parser import extract_sessions, parse_sessions
+from .session_parser import (
+    extract_sessions,
+    incremental_start,
+    merge_sessions,
+    parse_sessions,
+    session_key,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -260,14 +270,38 @@ class WallboxApiCoordinator(DataUpdateCoordinator):
 
 
 class SessionDataCoordinator(WallboxApiCoordinator):
+    """Charging history, kept in Home Assistant storage (issue #17).
+
+    The wallbox web server is slow and often times out, so the sessions read so
+    far are stored and survive restarts and failed reads. A refresh only asks
+    for sessions since the newest stored one and merges them in; the Reload
+    button reads the complete history again, still merging, so nothing the
+    wallbox has already dropped from its own log is lost.
+    """
+
     def __init__(
         self, hass: HomeAssistant, host: str, api_port: int, password: str,
-        price_per_kwh: float
+        price_per_kwh: float, entry_id: str
     ) -> None:
         super().__init__(hass, f"{DOMAIN}_sessions", host, api_port, password)
         self._price = price_per_kwh
         self._vehicles: dict[str, str] = {}
         self._raw: list = []
+        self._read_full_history = False
+        self._store = Store(hass, SESSION_STORAGE_VERSION, SESSION_STORAGE_KEY.format(entry_id))
+
+    async def async_load_stored(self) -> None:
+        """Publish the stored sessions, so the entities are filled before the wallbox answers."""
+        stored = await self._store.async_load()
+        sessions = stored.get("sessions") if isinstance(stored, dict) else None
+        if isinstance(sessions, list) and sessions:
+            self._raw = sessions
+            self.async_set_updated_data(self._process(self._raw))
+
+    async def async_refresh_full_history(self) -> None:
+        """Read the complete history from the wallbox and merge it into the stored one."""
+        self._read_full_history = True
+        await self.async_request_refresh()
 
     def set_price(self, price: float) -> None:
         self._price = price
@@ -291,29 +325,42 @@ class SessionDataCoordinator(WallboxApiCoordinator):
             self.async_set_updated_data(self._process(self._raw))
 
     async def _async_update_data(self) -> dict[str, Any]:
+        since = None if self._read_full_history else incremental_start(self._raw)
+        self._read_full_history = False
         try:
             async with aiohttp.ClientSession(
                 timeout=aiohttp.ClientTimeout(total=30)
             ) as session:
                 token = await authenticate_installer(session, self._base_url, self._password)
-                self._raw = await self._fetch_sessions(session, token)
-                return self._process(self._raw)
+                fetched = await self._fetch_sessions(session, token, since)
+            merged = merge_sessions(self._raw, fetched)
+            if merged != self._raw:
+                self._raw = merged
+                await self._store.async_save({"sessions": merged})
+            return self._process(self._raw)
         except InvalidCredentials as err:
             raise ConfigEntryAuthFailed("Installer password was rejected") from err
-        except UpdateFailed:
-            raise
         except Exception as err:
-            raise UpdateFailed(f"Session API error: {err}") from err
+            if self._raw:
+                # Keep showing what is stored instead of turning every entity unavailable.
+                _LOGGER.warning(
+                    "Charging history not refreshed (%r), keeping the %d stored sessions",
+                    err, len(self._raw),
+                )
+                return self._process(self._raw)
+            raise UpdateFailed(f"Session API error: {err!r}") from err
 
-    async def _fetch_sessions(self, session: aiohttp.ClientSession, token: str) -> list:
-        """Fetch the complete charging history, page by page (issue #16).
+    async def _fetch_sessions(
+        self, session: aiohttp.ClientSession, token: str, since: str | None = None
+    ) -> list:
+        """Fetch the sessions since `since` (default: the whole history), page by page.
 
-        The endpoint returns at most SESSION_PAGE_SIZE entries per call. With a
-        single request only one page was ever seen, so "last vehicle" and "last
-        session" froze once the history exceeded it. Paging stops at the total
-        reported by the wallbox or at the first short page.
+        The endpoint returns at most SESSION_PAGE_SIZE entries per call (issue
+        #16). Paging stops at the total reported by the wallbox, at the first
+        short page, or when a page brings nothing new, which would mean the
+        wallbox ignores `skip`.
         """
-        sessions: list = []
+        sessions: dict[str, dict] = {}
         for page in range(SESSION_MAX_PAGES):
             async with session.get(
                 f"{self._base_url}/ChargingTransactionHistory/ReadFromTo",
@@ -321,23 +368,24 @@ class SessionDataCoordinator(WallboxApiCoordinator):
                 params={
                     "skip": page * SESSION_PAGE_SIZE,
                     "take": SESSION_PAGE_SIZE,
-                    "from": "2024-01-01T00:00:00.000Z",
+                    "from": since or SESSION_HISTORY_START,
                     "to": "2099-12-31T23:59:59.000Z",
                 },
             ) as r:
                 r.raise_for_status()
                 data = await r.json()
             batch = extract_sessions(data)
-            sessions.extend(batch)
+            known = len(sessions)
+            sessions.update({session_key(raw): raw for raw in batch})
             total = data.get("count") if isinstance(data, dict) else None
-            if len(batch) < SESSION_PAGE_SIZE or (
-                isinstance(total, int) and len(sessions) >= total
+            if (
+                len(batch) < SESSION_PAGE_SIZE
+                or len(sessions) == known
+                or (isinstance(total, int) and len(sessions) >= total)
             ):
-                return sessions
-        _LOGGER.warning(
-            "Charging history truncated after %d sessions", len(sessions)
-        )
-        return sessions
+                return list(sessions.values())
+        _LOGGER.warning("Charging history truncated after %d sessions", len(sessions))
+        return list(sessions.values())
 
     def _process(self, raw: list) -> dict[str, Any]:
         sessions = []

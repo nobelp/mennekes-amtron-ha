@@ -35,6 +35,9 @@ class _FakeCoordinator:
     def set_vehicles(self, vehicles) -> None:
         pass
 
+    async def async_load_stored(self) -> None:
+        pass
+
 
 class _FakeEntry:
     entry_id = "entry-1"

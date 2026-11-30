@@ -156,7 +156,8 @@ nothing. The buttons:
 
 | Button | Effect |
 |---|---|
-| **Refresh charging history** (Configuration and History tabs) | reloads sessions, costs and monthly totals |
+| **Refresh charging history** (Configuration and History tabs) | fetches only the sessions since the last read and updates costs and monthly totals |
+| **Reload full charging history** | reads the whole wallbox history again and merges it into the stored sessions (nothing is lost) |
 | **Refresh** (System events tab) | reloads the event log |
 
 While no data has been fetched yet, the tables show a hint instead of empty rows.
