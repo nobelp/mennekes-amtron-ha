@@ -8,6 +8,16 @@ Alle wesentlichen Änderungen an diesem Projekt. Versionierung nach
 
 ---
 
+## [2.3.6-beta.1] - 2026-11-30
+
+Pre-release. Die Ladehistorie wird vollständig gelesen: **Last Vehicle**, **Last Session Energy**, die Summen und die RFID-Auswahl bleiben auch bei mehr als 100 Ladevorgängen aktuell (Issue [#16](https://github.com/nobelp/mennekes-amtron-ha/issues/16), gemeldet von [@chribeck1812](https://github.com/chribeck1812)).
+
+*Pre-release. The charging history is now read completely: **Last Vehicle**, **Last Session Energy**, the totals and the RFID selection stay up to date with more than 100 charging sessions (issue [#16](https://github.com/nobelp/mennekes-amtron-ha/issues/16), reported by [@chribeck1812](https://github.com/chribeck1812)).*
+
+### Behoben / Fixed
+
+- Die Wallbox liefert die Ladehistorie ältester Eintrag zuerst und höchstens 100 Einträge pro Abruf. Die Integration las nur diese erste Seite. Ab dem 101. Ladevorgang blieben die Sitzungsentitäten deshalb auf dem 100. Eintrag stehen, und neue RFID-Tags erschienen nicht in der Auswahl. Die Historie wird jetzt seitenweise abgerufen, bis alle Ladevorgänge gelesen sind. *The wallbox returns the charging history oldest entry first and at most 100 entries per request. The integration only read that first page, so from the 101st session on the session entities stayed on the 100th entry and new RFID tags did not show up in the selection. The history is now fetched page by page until all sessions are read.*
+
 ## [2.3.5] - 2026-11-21
 
 Die Log-Warnung des Recorders zu den Attributen des Sensors **System Events** verschwindet (Issue [#15](https://github.com/nobelp/mennekes-amtron-ha/issues/15)).
