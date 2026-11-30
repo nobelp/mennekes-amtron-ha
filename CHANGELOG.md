@@ -8,6 +8,27 @@ Alle wesentlichen Änderungen an diesem Projekt. Versionierung nach
 
 ---
 
+## [2.4.0-beta.1] - 2026-11-30
+
+Pre-release. Die Ladehistorie wird in Home Assistant gespeichert und nur noch inkrementell abgerufen (Issue [#17](https://github.com/nobelp/mennekes-amtron-ha/issues/17)). Ein Timeout des langsamen Wallbox-Webservers macht die Sitzungsentitäten nicht mehr `unavailable`.
+
+*Pre-release. The charging history is stored in Home Assistant and only fetched incrementally (issue #17). A timeout of the slow wallbox web server no longer makes the session entities `unavailable`.*
+
+> **Nach dem Update:** Home Assistant neu starten. Der erste Abruf liest die gesamte Historie und speichert sie, danach werden nur neue Sessions geholt.
+>
+> *After the update: restart Home Assistant. The first read fetches and stores the whole history, afterwards only new sessions are fetched.*
+
+### Hinzugefügt / Added
+
+- Die Sessions werden dauerhaft in `.storage/` gespeichert und beim Start sofort angezeigt, auch wenn die Wallbox nicht antwortet. Beim Entfernen der Integration wird die Datei gelöscht. *Sessions are persisted in `.storage/` and shown immediately at startup, even when the wallbox does not answer. The file is deleted when the integration is removed.*
+- Neue Taste **Reload full charging history**: liest die komplette Historie erneut und fügt sie den gespeicherten Sessions hinzu. *New button **Reload full charging history**: reads the complete history again and merges it into the stored sessions.*
+
+### Geändert / Changed
+
+- **Refresh charging history** holt nur Sessions seit dem Start der zuletzt gespeicherten Sitzung (mit einem Tag Überlappung, damit eine laufende Sitzung abgeschlossen wird). *Fetches only sessions since the start of the newest stored session (with one day of overlap so a session that was still running is completed).*
+- Schlägt ein Abruf fehl, bleiben die gespeicherten Sessions sichtbar und es erscheint eine Warnung im Log. Nur ohne gespeicherte Daten bleiben die Entitäten `unavailable`. *If a read fails, the stored sessions stay visible and a warning is logged. Only without stored data do the entities stay `unavailable`.*
+- Der Abruf bricht ab, wenn eine Seite keine neuen Sessions bringt (Wallbox ignoriert `skip`). *Paging stops when a page brings no new sessions (wallbox ignores `skip`).*
+
 ## [2.3.6-beta.1] - 2026-11-30
 
 Pre-release. Die Ladehistorie wird vollständig gelesen: **Last Vehicle**, **Last Session Energy**, die Summen und die RFID-Auswahl bleiben auch bei mehr als 100 Ladevorgängen aktuell (Issue [#16](https://github.com/nobelp/mennekes-amtron-ha/issues/16), gemeldet von [@chribeck1812](https://github.com/chribeck1812)).
