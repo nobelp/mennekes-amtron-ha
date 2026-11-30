@@ -24,6 +24,8 @@ from .const import (
     REG_SESSION_ENERGY,
     REG_SIGNALED_CURRENT,
     REG_VEHICLE_STATE,
+    SESSION_MAX_PAGES,
+    SESSION_PAGE_SIZE,
 )
 from .session_parser import extract_sessions, parse_sessions
 
@@ -304,25 +306,37 @@ class SessionDataCoordinator(WallboxApiCoordinator):
             raise UpdateFailed(f"Session API error: {err}") from err
 
     async def _fetch_sessions(self, session: aiohttp.ClientSession, token: str) -> list:
-        async with session.get(
-            f"{self._base_url}/ChargingTransactionHistory/ReadFromTo",
-            headers={"Authorization": f"Bearer {token}"},
-            params={
-                "skip": 0,
-                "take": 100,
-                "from": "2024-01-01T00:00:00.000Z",
-                "to": "2099-12-31T23:59:59.000Z",
-            },
-        ) as r:
-            r.raise_for_status()
-            data = await r.json()
-        sessions = extract_sessions(data)
-        total = data.get("count") if isinstance(data, dict) else None
-        if isinstance(total, int) and total > len(sessions):
-            # Only the first page is fetched; say so instead of showing partial totals silently.
-            _LOGGER.warning(
-                "Wallbox reports %s charging sessions, %s were fetched", total, len(sessions)
-            )
+        """Fetch the complete charging history, page by page (issue #16).
+
+        The endpoint returns at most SESSION_PAGE_SIZE entries per call. With a
+        single request only one page was ever seen, so "last vehicle" and "last
+        session" froze once the history exceeded it. Paging stops at the total
+        reported by the wallbox or at the first short page.
+        """
+        sessions: list = []
+        for page in range(SESSION_MAX_PAGES):
+            async with session.get(
+                f"{self._base_url}/ChargingTransactionHistory/ReadFromTo",
+                headers={"Authorization": f"Bearer {token}"},
+                params={
+                    "skip": page * SESSION_PAGE_SIZE,
+                    "take": SESSION_PAGE_SIZE,
+                    "from": "2024-01-01T00:00:00.000Z",
+                    "to": "2099-12-31T23:59:59.000Z",
+                },
+            ) as r:
+                r.raise_for_status()
+                data = await r.json()
+            batch = extract_sessions(data)
+            sessions.extend(batch)
+            total = data.get("count") if isinstance(data, dict) else None
+            if len(batch) < SESSION_PAGE_SIZE or (
+                isinstance(total, int) and len(sessions) >= total
+            ):
+                return sessions
+        _LOGGER.warning(
+            "Charging history truncated after %d sessions", len(sessions)
+        )
         return sessions
 
     def _process(self, raw: list) -> dict[str, Any]:

@@ -21,7 +21,8 @@ MODBUS_CONNECT_TIMEOUT = 5  # seconds
 
 # REST API
 API_EVENT_LIMIT = 300  # events fetched per call; the wallbox pages at 100 by default
-API_SESSION_LIMIT = 100
+SESSION_PAGE_SIZE = 100  # the history endpoint returns at most 100 entries per call
+SESSION_MAX_PAGES = 100  # safety cap against endless paging (10,000 sessions)
 EVENT_LEVELS = ("All", "Information", "Error")
 FILTER_ALL = "All"
 
