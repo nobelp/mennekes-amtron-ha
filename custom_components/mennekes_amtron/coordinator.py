@@ -37,6 +37,7 @@ from .session_parser import (
     merge_sessions,
     parse_sessions,
     session_key,
+    slim_session,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -276,7 +277,8 @@ class SessionDataCoordinator(WallboxApiCoordinator):
     far are stored and survive restarts and failed reads. A refresh only asks
     for sessions since the newest stored one and merges them in; the Reload
     button reads the complete history again, still merging, so nothing the
-    wallbox has already dropped from its own log is lost.
+    wallbox has already dropped from its own log is lost. Only the fields the
+    integration uses are stored, see slim_session().
     """
 
     def __init__(
@@ -295,7 +297,11 @@ class SessionDataCoordinator(WallboxApiCoordinator):
         stored = await self._store.async_load()
         sessions = stored.get("sessions") if isinstance(stored, dict) else None
         if isinstance(sessions, list) and sessions:
-            self._raw = sessions
+            self._raw = [slim_session(raw) for raw in sessions]
+            if self._raw != sessions:
+                # 2.4.0-beta.1 stored the complete wallbox records, including
+                # names and tokens. Rewrite the file with the minimal fields.
+                await self._store.async_save({"sessions": self._raw})
             self.async_set_updated_data(self._process(self._raw))
 
     async def async_refresh_full_history(self) -> None:
@@ -333,7 +339,7 @@ class SessionDataCoordinator(WallboxApiCoordinator):
             ) as session:
                 token = await authenticate_installer(session, self._base_url, self._password)
                 fetched = await self._fetch_sessions(session, token, since)
-            merged = merge_sessions(self._raw, fetched)
+            merged = merge_sessions(self._raw, [slim_session(raw) for raw in fetched])
             if merged != self._raw:
                 self._raw = merged
                 await self._store.async_save({"sessions": merged})

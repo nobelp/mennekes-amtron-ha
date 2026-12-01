@@ -200,3 +200,39 @@ def test_wallbox_that_ignores_skip_does_not_cause_endless_paging(make_coordinato
 
     assert data["total_sessions"] == 100
     assert len(wallbox.requests) == 2
+
+
+def test_stored_sessions_contain_only_the_minimal_fields(make_coordinator, wallbox):
+    wallbox.history = [
+        {**_session(0), "whitelistEntryFirstName": "Erika", "userToken": {"identifier": "X"}}
+    ]
+
+    update(make_coordinator())
+
+    stored = FakeStore.files["mennekes_amtron.sessions_entry-1"]["sessions"]
+    assert set(stored[0]) == {"startTime", "stopTime", "energyConsumption", "rfidTag"}
+
+
+def test_file_of_beta_1_is_rewritten_without_personal_data(make_coordinator):
+    fat = {**_session(0), "whitelistEntryFirstName": "Erika", "userToken": {"identifier": "X"}}
+    FakeStore.files["mennekes_amtron.sessions_entry-1"] = {"sessions": [fat]}
+    coordinator = make_coordinator()
+
+    asyncio.run(coordinator.async_load_stored())
+
+    stored = FakeStore.files["mennekes_amtron.sessions_entry-1"]["sessions"]
+    assert stored == [
+        {"startTime": fat["startTime"], "stopTime": "done", "energyConsumption": 10.0, "rfidTag": "TAG"}
+    ]
+    assert coordinator.published[0]["total_sessions"] == 1
+
+
+def test_stored_slim_sessions_are_not_rewritten_on_load(make_coordinator):
+    update(make_coordinator())
+    before = FakeStore.files["mennekes_amtron.sessions_entry-1"]
+    FakeStore.files["mennekes_amtron.sessions_entry-1"] = None  # a rewrite would restore it
+
+    asyncio.run(make_coordinator().async_load_stored())
+
+    assert FakeStore.files["mennekes_amtron.sessions_entry-1"] is None
+    assert before["sessions"]

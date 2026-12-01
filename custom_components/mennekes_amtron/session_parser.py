@@ -18,7 +18,6 @@ _START_KEYS = ("startTime", "startTimestamp")
 _END_KEYS = ("endTime", "stopTime", "stopTimestamp")
 _ENERGY_KEYS = ("energyConsumption", "energy_kwh", "chargedEnergy")
 _RFID_KEYS = ("rfidTag", "rfid")
-_ID_KEYS = ("id", "transactionId", "sessionId")
 # An incremental read starts this long before the newest known session, so a
 # session that was still running at the last read is fetched again and completed.
 _RESYNC_OVERLAP = timedelta(days=1)
@@ -81,11 +80,29 @@ def parse_sessions(raw_sessions: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def session_key(raw: dict[str, Any]) -> str:
-    """Identify a session across reads: its id if the firmware sends one, else start + tag."""
-    session_id = _first_value(raw, _ID_KEYS)
-    if session_id is not None:
-        return f"id:{session_id}"
+    """Identify a session across reads: its start time and RFID tag.
+
+    Not an id of the firmware: the stored sessions only keep the fields below,
+    and a fetched session must get the same key as its stored copy.
+    """
     return f"{_first_value(raw, _START_KEYS) or ''}|{_rfid_of(raw)}"
+
+
+def slim_session(raw: dict[str, Any]) -> dict[str, Any]:
+    """Reduce a wallbox session to the fields the integration uses (data minimisation).
+
+    The wallbox sends far more: names of the tag holder, the user token, signed
+    meter values, OCPP and cloud status. None of it is needed, so none is stored.
+    The result uses field names that parse_session understands, and slimming an
+    already slim session returns it unchanged.
+    """
+    parsed = parse_session(raw)
+    return {
+        "startTime": parsed["start"],
+        "stopTime": parsed["end"],
+        "energyConsumption": parsed["energy_kwh"],
+        "rfidTag": parsed["rfid"],
+    }
 
 
 def merge_sessions(
