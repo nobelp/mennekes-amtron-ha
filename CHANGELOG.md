@@ -8,6 +8,23 @@ Alle wesentlichen Änderungen an diesem Projekt. Versionierung nach
 
 ---
 
+## [2.4.0-beta.2] - 2026-12-01
+
+Pre-release. Die gespeicherte Ladehistorie enthält nur noch die Felder, die die Integration nutzt (Issue [#17](https://github.com/nobelp/mennekes-amtron-ha/issues/17)).
+
+*Pre-release. The stored charging history now contains only the fields the integration uses (issue #17).*
+
+> **Nach dem Update:** Home Assistant neu starten. Beim Start wird die vorhandene Datei in `.storage/` einmalig verkleinert. Die Sessions bleiben erhalten.
+>
+> *After the update: restart Home Assistant. On startup the existing file in `.storage/` is shrunk once. The sessions are kept.*
+
+### Geändert / Changed
+
+- 2.4.0-beta.1 hat die vollständigen Wallbox-Datensätze gespeichert, darunter Vor- und Nachname der Tag-Inhaber, das User-Token, signierte Zählerwerte sowie OCPP- und Cloud-Status. Gespeichert werden jetzt nur Start, Ende, Energie und RFID-Tag (Datensparsamkeit). Die Datei wird dadurch deutlich kleiner. *2.4.0-beta.1 stored the complete wallbox records, including first and last name of the tag holders, the user token, signed meter values and OCPP and cloud status. Only start, end, energy and RFID tag are stored now (data minimisation). The file becomes much smaller.*
+- Eine Sitzung wird über Startzeit und RFID-Tag erkannt, nicht mehr über eine ID der Firmware. *A session is identified by start time and RFID tag, no longer by a firmware id.*
+
+> **Hinweis:** Backups und Snapshots, die vor dem Update erstellt wurden, enthalten noch die alte, ausführliche Datei. *Backups and snapshots made before the update still contain the old, detailed file.*
+
 ## [2.4.0-beta.1] - 2026-11-30
 
 Pre-release. Die Ladehistorie wird in Home Assistant gespeichert und nur noch inkrementell abgerufen (Issue [#17](https://github.com/nobelp/mennekes-amtron-ha/issues/17)). Ein Timeout des langsamen Wallbox-Webservers macht die Sitzungsentitäten nicht mehr `unavailable`.
