@@ -8,28 +8,11 @@ Alle wesentlichen Änderungen an diesem Projekt. Versionierung nach
 
 ---
 
-## [2.4.0-beta.2] - 2026-12-01
+## [2.4.0] - 2026-12-01
 
-Pre-release. Die gespeicherte Ladehistorie enthält nur noch die Felder, die die Integration nutzt (Issue [#17](https://github.com/nobelp/mennekes-amtron-ha/issues/17)).
+Die Ladehistorie wird vollständig gelesen, in Home Assistant gespeichert und nur noch inkrementell abgerufen. **Last Vehicle**, **Last Session Energy**, die Summen und die RFID-Auswahl bleiben auch bei mehr als 100 Ladevorgängen aktuell (Issue [#16](https://github.com/nobelp/mennekes-amtron-ha/issues/16), gemeldet von [@chribeck1812](https://github.com/chribeck1812)), und ein Timeout des langsamen Wallbox-Webservers macht die Sitzungsentitäten nicht mehr `unavailable` (Issue [#17](https://github.com/nobelp/mennekes-amtron-ha/issues/17)).
 
-*Pre-release. The stored charging history now contains only the fields the integration uses (issue #17).*
-
-> **Nach dem Update:** Home Assistant neu starten. Beim Start wird die vorhandene Datei in `.storage/` einmalig verkleinert. Die Sessions bleiben erhalten.
->
-> *After the update: restart Home Assistant. On startup the existing file in `.storage/` is shrunk once. The sessions are kept.*
-
-### Geändert / Changed
-
-- 2.4.0-beta.1 hat die vollständigen Wallbox-Datensätze gespeichert, darunter Vor- und Nachname der Tag-Inhaber, das User-Token, signierte Zählerwerte sowie OCPP- und Cloud-Status. Gespeichert werden jetzt nur Start, Ende, Energie und RFID-Tag (Datensparsamkeit). Die Datei wird dadurch deutlich kleiner. *2.4.0-beta.1 stored the complete wallbox records, including first and last name of the tag holders, the user token, signed meter values and OCPP and cloud status. Only start, end, energy and RFID tag are stored now (data minimisation). The file becomes much smaller.*
-- Eine Sitzung wird über Startzeit und RFID-Tag erkannt, nicht mehr über eine ID der Firmware. *A session is identified by start time and RFID tag, no longer by a firmware id.*
-
-> **Hinweis:** Backups und Snapshots, die vor dem Update erstellt wurden, enthalten noch die alte, ausführliche Datei. *Backups and snapshots made before the update still contain the old, detailed file.*
-
-## [2.4.0-beta.1] - 2026-11-30
-
-Pre-release. Die Ladehistorie wird in Home Assistant gespeichert und nur noch inkrementell abgerufen (Issue [#17](https://github.com/nobelp/mennekes-amtron-ha/issues/17)). Ein Timeout des langsamen Wallbox-Webservers macht die Sitzungsentitäten nicht mehr `unavailable`.
-
-*Pre-release. The charging history is stored in Home Assistant and only fetched incrementally (issue #17). A timeout of the slow wallbox web server no longer makes the session entities `unavailable`.*
+*The charging history is now read completely, stored in Home Assistant and only fetched incrementally. **Last Vehicle**, **Last Session Energy**, the totals and the RFID selection stay up to date with more than 100 charging sessions (issue #16, reported by [@chribeck1812](https://github.com/chribeck1812)), and a timeout of the slow wallbox web server no longer makes the session entities `unavailable` (issue #17).*
 
 > **Nach dem Update:** Home Assistant neu starten. Der erste Abruf liest die gesamte Historie und speichert sie, danach werden nur neue Sessions geholt.
 >
@@ -38,23 +21,20 @@ Pre-release. Die Ladehistorie wird in Home Assistant gespeichert und nur noch in
 ### Hinzugefügt / Added
 
 - Die Sessions werden dauerhaft in `.storage/` gespeichert und beim Start sofort angezeigt, auch wenn die Wallbox nicht antwortet. Beim Entfernen der Integration wird die Datei gelöscht. *Sessions are persisted in `.storage/` and shown immediately at startup, even when the wallbox does not answer. The file is deleted when the integration is removed.*
+- Gespeichert werden nur Start, Ende, Energie und RFID-Tag (Datensparsamkeit). Namen der Tag-Inhaber, User-Token und weitere Rohfelder der Wallbox werden nicht abgelegt. *Only start, end, energy and RFID tag are stored (data minimisation). Names of the tag holders, user token and other raw fields of the wallbox are not stored.*
 - Neue Taste **Reload full charging history**: liest die komplette Historie erneut und fügt sie den gespeicherten Sessions hinzu. *New button **Reload full charging history**: reads the complete history again and merges it into the stored sessions.*
 
 ### Geändert / Changed
 
 - **Refresh charging history** holt nur Sessions seit dem Start der zuletzt gespeicherten Sitzung (mit einem Tag Überlappung, damit eine laufende Sitzung abgeschlossen wird). *Fetches only sessions since the start of the newest stored session (with one day of overlap so a session that was still running is completed).*
 - Schlägt ein Abruf fehl, bleiben die gespeicherten Sessions sichtbar und es erscheint eine Warnung im Log. Nur ohne gespeicherte Daten bleiben die Entitäten `unavailable`. *If a read fails, the stored sessions stay visible and a warning is logged. Only without stored data do the entities stay `unavailable`.*
-- Der Abruf bricht ab, wenn eine Seite keine neuen Sessions bringt (Wallbox ignoriert `skip`). *Paging stops when a page brings no new sessions (wallbox ignores `skip`).*
-
-## [2.3.6-beta.1] - 2026-11-30
-
-Pre-release. Die Ladehistorie wird vollständig gelesen: **Last Vehicle**, **Last Session Energy**, die Summen und die RFID-Auswahl bleiben auch bei mehr als 100 Ladevorgängen aktuell (Issue [#16](https://github.com/nobelp/mennekes-amtron-ha/issues/16), gemeldet von [@chribeck1812](https://github.com/chribeck1812)).
-
-*Pre-release. The charging history is now read completely: **Last Vehicle**, **Last Session Energy**, the totals and the RFID selection stay up to date with more than 100 charging sessions (issue [#16](https://github.com/nobelp/mennekes-amtron-ha/issues/16), reported by [@chribeck1812](https://github.com/chribeck1812)).*
+- Eine Sitzung wird über Startzeit und RFID-Tag erkannt. *A session is identified by start time and RFID tag.*
 
 ### Behoben / Fixed
 
-- Die Wallbox liefert die Ladehistorie ältester Eintrag zuerst und höchstens 100 Einträge pro Abruf. Die Integration las nur diese erste Seite. Ab dem 101. Ladevorgang blieben die Sitzungsentitäten deshalb auf dem 100. Eintrag stehen, und neue RFID-Tags erschienen nicht in der Auswahl. Die Historie wird jetzt seitenweise abgerufen, bis alle Ladevorgänge gelesen sind. *The wallbox returns the charging history oldest entry first and at most 100 entries per request. The integration only read that first page, so from the 101st session on the session entities stayed on the 100th entry and new RFID tags did not show up in the selection. The history is now fetched page by page until all sessions are read.*
+- Die Wallbox liefert die Ladehistorie ältester Eintrag zuerst und höchstens 100 Einträge pro Abruf. Die Integration las nur diese erste Seite, ab dem 101. Ladevorgang blieben die Sitzungsentitäten auf dem 100. Eintrag stehen, und neue RFID-Tags erschienen nicht in der Auswahl. Die Historie wird jetzt seitenweise abgerufen, bis alle Ladevorgänge gelesen sind. Der Abruf bricht ab, wenn eine Seite keine neuen Sessions bringt (Wallbox ignoriert `skip`). *The wallbox returns the charging history oldest entry first and at most 100 entries per request. The integration only read that first page, so from the 101st session on the session entities stayed on the 100th entry and new RFID tags did not show up in the selection. The history is now fetched page by page until all sessions are read. Paging stops when a page brings no new sessions (wallbox ignores `skip`).*
+
+> **Hinweis:** Backups und Snapshots aus der Beta 2.4.0-beta.1 enthalten noch die ausführliche Datei mit Namen der Tag-Inhaber. *Backups and snapshots made with the beta 2.4.0-beta.1 still contain the detailed file with names of the tag holders.*
 
 ## [2.3.5] - 2026-11-21
 
