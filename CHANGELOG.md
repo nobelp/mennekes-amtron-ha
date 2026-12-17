@@ -8,6 +8,30 @@ Alle wesentlichen Änderungen an diesem Projekt. Versionierung nach
 
 ---
 
+## [2.5.0-beta.1] - 2026-12-17
+
+Die Firmware-Version der Wallbox wird jetzt in Home Assistant angezeigt. Der Benutzer sieht die installierte ComBoard-Version, die neueste verfügbare Version, ob ein Update kritisch ist und wann zuletzt nach Updates gesucht wurde. Ein Update wird nur gemeldet, wenn die Artikelnummer der Wallbox mit der des Updates kompatibel ist (Issue [#19](https://github.com/nobelp/mennekes-amtron-ha/issues/19)).
+
+*The wallbox firmware version is now shown in Home Assistant. The user sees the installed ComBoard version, the latest available version, whether an update is critical, and when updates were last checked. An update is only reported if the wallbox's article number is compatible with the update (issue [#19](https://github.com/nobelp/mennekes-amtron-ha/issues/19)).*
+
+> **Nach dem Update:** Home Assistant neu starten.
+>
+> *After the update: restart Home Assistant.*
+
+### Hinzugefügt / Added
+
+- Neue Entität `update.mennekes_amtron_firmware` zeigt ComBoard-Version und verfügbare Updates. *New entity `update.mennekes_amtron_firmware` shows the ComBoard version and available updates.*
+- Neue Taste `button.mennekes_amtron_check_firmware_update` löst manuell die Suche nach Updates aus. *New button `button.mennekes_amtron_check_firmware_update` triggers manual update search.*
+- `update.mennekes_amtron_firmware` hat das Attribut `automatic_update` (String, z. B. `"None"`), `is_critical` (bool), `release_date` (ISO 8601), `last_check` (ISO 8601), `hmi_version` und `baseboard_version`. *`update.mennekes_amtron_firmware` has attributes `automatic_update` (string, e.g. `"None"`), `is_critical` (bool), `release_date` (ISO 8601), `last_check` (ISO 8601), `hmi_version`, and `baseboard_version`.*
+- Dashboard-Einträge für Update-Entität und Update-Check-Button in den Karten **Daten & Integration**. *Dashboard entries for update entity and update check button in the **Data & Integration** cards.*
+- Keine Installation aus Home Assistant — die API-Endpunkte `/Update/configuration`, `/Update/upload` und `/Update/install` werden nicht aufgerufen. *No installation from Home Assistant — the API endpoints `/Update/configuration`, `/Update/upload` and `/Update/install` are not called.*
+
+### Geändert / Changed
+
+- `FirmwareUpdateCoordinator` ruft zuerst `/Update/check` auf (Online-Suche), danach `/Update` (installierte Versionen) und wertet `compatibleArticles` gegen die Artikelnummer der Wallbox aus. *`FirmwareUpdateCoordinator` first calls `/Update/check` (online search), then `/Update` (installed versions) and matches `compatibleArticles` against the wallbox's article number.*
+
+---
+
 ## [2.4.0] - 2026-12-01
 
 Die Ladehistorie wird vollständig gelesen, in Home Assistant gespeichert und nur noch inkrementell abgerufen. **Last Vehicle**, **Last Session Energy**, die Summen und die RFID-Auswahl bleiben auch bei mehr als 100 Ladevorgängen aktuell (Issue [#16](https://github.com/nobelp/mennekes-amtron-ha/issues/16), gemeldet von [@chribeck1812](https://github.com/chribeck1812)), und ein Timeout des langsamen Wallbox-Webservers macht die Sitzungsentitäten nicht mehr `unavailable` (Issue [#17](https://github.com/nobelp/mennekes-amtron-ha/issues/17)).
