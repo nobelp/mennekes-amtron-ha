@@ -21,6 +21,7 @@ Funktionen:
 - **Systemereignisse** der Wallbox mit Filter nach Level, Event-ID und Freitext
 - **Fahrzeugzuordnung** per RFID direkt in der Integration, ohne Scripts oder Dateien
 - **Steuerung**: HEMS-Limit, Safe Current, Ladepause
+- **Firmware-Update-Entität**:zeigt ComBoard-Version und verfügbare Updates
 - **Dashboard** mit vier Reitern, wird mitgeliefert
 
 > Diese Seite beschreibt den **automatisierten Weg**: HACS, Konfigurationsdialog, Dashboard

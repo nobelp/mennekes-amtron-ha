@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from datetime import timedelta
 from typing import Any
 
@@ -514,4 +515,167 @@ class SystemEventsCoordinator(WallboxApiCoordinator):
             "total": payload.get("count", len(events)) if isinstance(payload, dict) else len(events),
             "levels": sorted({e["level"] for e in events if e["level"]}),
             "event_ids": sorted({e["event_id"] for e in events if e["event_id"]}),
+        }
+
+
+class FirmwareUpdateCoordinator(WallboxApiCoordinator):
+    """Reads firmware update information from the wallbox REST API.
+
+    The wallbox provides two endpoints:
+    - /Update/check: triggers online update check and returns available version or null
+    - /Update: returns currently installed versions for ComBoard, HMI, and baseboard
+
+    Update check runs once per day (24 h interval). The coordinator fetches both
+    endpoints to combine installed and available versions.
+    """
+
+    def __init__(
+        self, hass: HomeAssistant, host: str, api_port: int, password: str,
+        article_number: str
+    ) -> None:
+        super().__init__(hass, f"{DOMAIN}_firmware", host, api_port, password)
+        self.update_interval = timedelta(hours=24)
+        self._article_number = article_number
+
+    async def _async_update_data(self) -> dict[str, Any]:
+        try:
+            async with aiohttp.ClientSession(
+                timeout=aiohttp.ClientTimeout(total=30)
+            ) as session:
+                token = await authenticate_installer(session, self._base_url, self._password)
+                data = await self._fetch_update_info(session, token)
+            return data
+        except InvalidCredentials as err:
+            raise ConfigEntryAuthFailed("Installer password was rejected") from err
+        except ConfigEntryAuthFailed:
+            raise
+        except UpdateFailed:
+            raise
+        except Exception as err:
+            raise UpdateFailed(f"Firmware update API error: {err}") from err
+
+    async def _fetch_update_info(
+        self, session: aiohttp.ClientSession, token: str
+    ) -> dict[str, Any]:
+        """Fetch installed and available firmware versions."""
+        # Step 1: Check for available updates from /Update/check first
+        async with session.get(
+            f"{self._base_url}/Nonce"
+        ) as r:
+            r.raise_for_status()
+            nonce = (await r.text()).strip().strip('"')
+
+        available: dict[str, Any] | None = None
+        async with session.get(
+            f"{self._base_url}/Update/check",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "X-Nonce": nonce,
+            },
+        ) as r:
+            r.raise_for_status()
+            check_payload = await r.json()
+            if isinstance(check_payload, dict):
+                update_data = check_payload.get("update")
+                if update_data and isinstance(update_data, dict):
+                    available = update_data
+
+        # Step 2: Get installed versions from /Update
+        async with session.get(
+            f"{self._base_url}/Nonce"
+        ) as r:
+            r.raise_for_status()
+            nonce = (await r.text()).strip().strip('"')
+
+        installed_versions: dict[str, str] = {}
+        last_check_timestamp: str = ""
+        async with session.get(
+            f"{self._base_url}/Update",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "X-Nonce": nonce,
+            },
+        ) as r:
+            r.raise_for_status()
+            payload = await r.json()
+            if isinstance(payload, dict) and "versions" in payload:
+                for v in payload["versions"]:
+                    if isinstance(v, dict):
+                        name = v.get("name", "")
+                        software = v.get("software", "")
+                        if name and software:
+                            installed_versions[name] = software
+                last_check_timestamp = payload.get("lastCheckTimestamp", "")
+
+        # Determine ComBoard versions
+        installed_com = installed_versions.get("ComBoard", "")
+
+        # Blocker 3: If no available update or update is not compatible, latest = installed
+        update_available = False
+        latest_com = installed_com
+        if available:
+            compatible = available.get("compatibleArticles", [])
+            if isinstance(compatible, list):
+                for pattern in compatible:
+                    if isinstance(pattern, str) and pattern:
+                        try:
+                            if re.fullmatch(pattern, self._article_number):
+                                update_available = True
+                                latest_com = available.get("version", installed_com)
+                                break
+                        except re.error:
+                            # Invalid regex pattern, fall back to literal match
+                            if pattern == self._article_number:
+                                update_available = True
+                                latest_com = available.get("version", installed_com)
+                                break
+
+        # Build summary from changelog (max 255 chars)
+        summary = ""
+        if available and update_available:
+            abstract = available.get("abstract", "")
+            bullets: list[str] = []
+            changelog = available.get("extendedChangeLog", [])
+            if isinstance(changelog, list):
+                for item in changelog:
+                    if isinstance(item, dict):
+                        for b in item.get("bullets", []):
+                            if isinstance(b, dict):
+                                desc = b.get("description", "")
+                                if desc:
+                                    bullets.append(desc)
+            if bullets:
+                summary = f"{abstract} " + " | ".join(bullets[:3])
+            else:
+                summary = abstract
+        summary = summary.strip()[:255] if len(summary) > 255 else summary.strip()
+
+        # Blocker 4: Use lastCheckTimestamp from /Update response
+        last_check = last_check_timestamp if last_check_timestamp else ""
+
+        # automatic_update comes from /Update response
+        automatic_update = payload.get("automaticUpdate", "None") if isinstance(payload, dict) else "None"
+
+        # Parse release_date (API returns YYYY-MM-DD, HA expects ISO format)
+        release_date = ""
+        if available and update_available:
+            date_str = available.get("releaseDate", "")
+            if date_str:
+                # "2026-11-30" -> "2026-11-30T00:00:00Z"
+                release_date = f"{date_str}T00:00:00Z"
+
+        # is_critical only True when update_available is True
+        is_critical = available.get("isCritical", False) if available and update_available else False
+
+        return {
+            "installed": installed_com,
+            "latest": latest_com,
+            "release_date": release_date,
+            "is_critical": is_critical,
+            "summary": summary,
+            "last_check": last_check,
+            "automatic_update": automatic_update,
+            "hmi_version": installed_versions.get("HMI", ""),
+            "baseboard_version": installed_versions.get("Basisboard", ""),
+            "update_available": update_available,
         }

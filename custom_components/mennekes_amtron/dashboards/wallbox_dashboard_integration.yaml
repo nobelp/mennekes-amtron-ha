@@ -294,8 +294,10 @@ views:
       name: Ladehistorie
     - entity: sensor.mennekes_amtron_known_vehicles
       name: Zugeordnete Fahrzeuge
-    - entity: update.mennekes_amtron_wallbox_update
-      name: Update
+    - entity: update.mennekes_amtron_firmware
+      name: Firmware
+    - entity: button.mennekes_amtron_check_firmware_update
+      name: Nach Firmware-Update suchen
   - type: markdown
     title: Strompreis & Intervall
     content: 'Strompreis und Aktualisierungsintervall werden über die Integration gepflegt:

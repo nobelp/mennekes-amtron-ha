@@ -25,6 +25,7 @@ from .const import (
     SESSION_STORAGE_VERSION,
 )
 from .coordinator import (
+    FirmwareUpdateCoordinator,
     ModbusDataCoordinator,
     SessionDataCoordinator,
     SystemEventsCoordinator,
@@ -38,6 +39,7 @@ PLATFORMS = [
     Platform.SELECT,
     Platform.TEXT,
     Platform.BUTTON,
+    Platform.UPDATE,
 ]
 
 
@@ -71,6 +73,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     public_info = await _fetch_public_info(host, api_port)
 
     vehicles: dict[str, str] = dict(entry.options.get(CONF_VEHICLES, {}))
+    article_number = public_info.get("articleNumber", "")
 
     modbus_coord = ModbusDataCoordinator(hass, host, modbus_port, scan_interval)
     session_coord = SessionDataCoordinator(
@@ -78,6 +81,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     session_coord.set_vehicles(vehicles)
     events_coord = SystemEventsCoordinator(hass, host, api_port, api_password)
+    firmware_coord = FirmwareUpdateCoordinator(
+        hass, host, api_port, api_password, article_number
+    )
 
     await modbus_coord.async_config_entry_first_refresh()
     # Local storage only: the stored charging history is shown without the wallbox.
@@ -87,6 +93,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         "modbus": modbus_coord,
         "sessions": session_coord,
         "events": events_coord,
+        "firmware": firmware_coord,
         "public_info": public_info,
         "vehicles": vehicles,
         # Shared state of the RFID picker and the text inputs, read by the buttons.
@@ -115,7 +122,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # re-authentication flow.
     entry.async_create_background_task(
         hass,
-        _async_load_rest_data(session_coord, events_coord),
+        _async_load_rest_data(session_coord, events_coord, firmware_coord),
         name=f"{DOMAIN}_initial_rest_refresh",
     )
     return True

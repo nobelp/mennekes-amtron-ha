@@ -31,6 +31,9 @@ class DataUpdateCoordinator:
         self.hass = hass
         self.name = name
 
+    async def async_refresh(self) -> None:
+        pass
+
 
 class FakeStore:
     """In-memory stand-in for homeassistant.helpers.storage.Store; files live per key."""
@@ -50,11 +53,30 @@ class FakeStore:
         FakeStore.files.pop(self.key, None)
 
 
-class CoordinatorEntity:
+class Entity:
+    """Stand-in base class for entities."""
+    _attr_has_entity_name: bool = False
+    _attr_name: str | None = None
+    _attr_icon: str | None = None
+
+    @property
+    def unique_id(self) -> str | None:
+        return None
+
+
+class CoordinatorEntity(Entity):
     """Stand-in base class; subscripting (CoordinatorEntity[...]) is allowed."""
 
     def __class_getitem__(cls, _item):
         return cls
+
+    def __init__(self, coordinator):
+        self.coordinator = coordinator
+
+    @property
+    def available(self) -> bool:
+        """Return True if the entity is available."""
+        return True
 
 
 class Platform(enum.Enum):
@@ -64,6 +86,7 @@ class Platform(enum.Enum):
     SELECT = "select"
     TEXT = "text"
     BUTTON = "button"
+    UPDATE = "update"
 
 
 class FakeModbusClient:
@@ -121,8 +144,30 @@ class SensorEntityDescription:
 class SensorEntity:
     """Stand-in base class of the sensor entities."""
 
-    # Home Assistant's Entity declares the same default.
     _unrecorded_attributes: frozenset[str] = frozenset()
+
+
+class UpdateEntityFeature(enum.IntFlag):
+    """Stand-in for UpdateEntityFeature enum."""
+    INSTALL = 1
+
+
+class UpdateEntity:
+    """Stand-in base class for update entities."""
+    _attr_has_entity_name: bool = False
+    _attr_name: str | None = None
+    _attr_icon: str | None = None
+    _attr_supported_features: int = 0
+    _attr_installed_version: str | None = None
+    _attr_latest_version: str | None = None
+    _attr_release_summary: str | None = None
+    _attr_release_url: str | None = None
+    _attr_title: str | None = None
+    _attr_in_progress: bool = False
+    _attr_update_percentage: int | None = None
+
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {}
 
 
 def _module(name: str, **attributes) -> types.ModuleType:
@@ -179,10 +224,15 @@ def load_integration(monkeypatch) -> types.ModuleType:
             SensorStateClass=_enum_like("SensorStateClass"),
         ),
         "homeassistant.helpers.entity": _module(
-            "homeassistant.helpers.entity", DeviceInfo=dict
+            "homeassistant.helpers.entity", DeviceInfo=dict, Entity=object
         ),
         "homeassistant.helpers.entity_platform": _module(
             "homeassistant.helpers.entity_platform", AddEntitiesCallback=object
+        ),
+        "homeassistant.components.update": _module(
+            "homeassistant.components.update",
+            UpdateEntity=UpdateEntity,
+            UpdateEntityFeature=UpdateEntityFeature,
         ),
         "pymodbus": _module("pymodbus"),
         "pymodbus.client": _module("pymodbus.client", AsyncModbusTcpClient=FakeModbusClient),

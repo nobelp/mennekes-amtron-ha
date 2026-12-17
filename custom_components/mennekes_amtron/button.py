@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import CONF_VEHICLES, DOMAIN
 from .entity import build_device_info
+from .coordinator import WallboxApiCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -28,6 +29,7 @@ async def async_setup_entry(
             RefreshHistoryButton(hass, entry, device_info),
             ReloadFullHistoryButton(hass, entry, device_info),
             RefreshEventsButton(hass, entry, device_info),
+            CheckFirmwareUpdateButton(hass, entry, device_info),
         ]
     )
 
@@ -105,3 +107,18 @@ class RefreshEventsButton(_AmtronButton):
 
     async def async_press(self) -> None:
         await self._entry_data["events"].async_request_refresh()
+
+
+class CheckFirmwareUpdateButton(_AmtronButton):
+    """Triggers the firmware update check via GET /api/v1/Update/check."""
+
+    _key = "check_firmware_update"
+    _attr_name = "Check firmware update"
+    _attr_icon = "mdi:cloud-download-outline"
+
+    async def async_press(self) -> None:
+        coordinator: WallboxApiCoordinator = self._entry_data["firmware"]
+        try:
+            await coordinator.async_request_refresh()
+        except Exception:
+            _LOGGER.exception("Failed to check firmware update")

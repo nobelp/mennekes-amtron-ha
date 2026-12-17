@@ -21,6 +21,7 @@ Features:
 - **System events** of the wallbox, filtered by level, event ID and free text
 - **Vehicle mapping** by RFID inside the integration, no scripts or files
 - **Control**: HEMS limit, safe current, charging pause
+- **Firmware update entity**: shows ComBoard version and available updates
 - **Dashboard** with four tabs, shipped with the integration
 
 > This page describes the **automated path**: HACS, configuration dialog, paste the dashboard —

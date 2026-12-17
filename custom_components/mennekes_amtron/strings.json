@@ -70,6 +70,24 @@
           "e_error": "E – Error"
         }
       }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware",
+        "state_attributes": {
+          "is_critical": "Critical update",
+          "release_date": "Release date",
+          "last_check": "Last check",
+          "automatic_update": "Automatic update",
+          "hmi_version": "HMI version",
+          "baseboard_version": "Baseboard version"
+        }
+      }
+    },
+    "button": {
+      "check_firmware_update": {
+        "name": "Check firmware update"
+      }
     }
   }
 }
