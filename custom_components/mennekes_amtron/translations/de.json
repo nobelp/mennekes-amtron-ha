@@ -75,12 +75,12 @@
       "firmware": {
         "name": "Firmware",
         "state_attributes": {
-          "is_critical": "Kritisches Update",
-          "release_date": "Veröffentlichungsdatum",
-          "last_check": "Letzte Prüfung",
-          "automatic_update": "Automatisches Update",
-          "hmi_version": "HMI-Version",
-          "baseboard_version": "Basisboard-Version"
+          "is_critical": {"name": "Kritisches Update"},
+          "release_date": {"name": "Veröffentlichungsdatum"},
+          "last_check": {"name": "Letzte Prüfung"},
+          "automatic_update": {"name": "Automatisches Update"},
+          "hmi_version": {"name": "HMI-Version"},
+          "baseboard_version": {"name": "Basisboard-Version"}
         }
       }
     },
