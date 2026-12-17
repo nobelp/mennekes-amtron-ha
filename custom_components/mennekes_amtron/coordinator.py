@@ -525,8 +525,8 @@ class FirmwareUpdateCoordinator(WallboxApiCoordinator):
     - /Update/check: triggers online update check and returns available version or null
     - /Update: returns currently installed versions for ComBoard, HMI, and baseboard
 
-    Update check runs once per day (24 h interval). The coordinator fetches both
-    endpoints to combine installed and available versions.
+    Update check runs daily at 00:00 local time, plus once at startup.
+    The coordinator fetches both endpoints to combine installed and available versions.
     """
 
     def __init__(
@@ -534,7 +534,7 @@ class FirmwareUpdateCoordinator(WallboxApiCoordinator):
         article_number: str
     ) -> None:
         super().__init__(hass, f"{DOMAIN}_firmware", host, api_port, password)
-        self.update_interval = timedelta(hours=24)
+        self.update_interval = None
         self._article_number = article_number
 
     async def _async_update_data(self) -> dict[str, Any]:

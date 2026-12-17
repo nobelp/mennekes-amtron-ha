@@ -6,6 +6,7 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_CORE_CONFIG_UPDATE, Platform
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.storage import Store
 
 from .const import (
@@ -83,6 +84,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     events_coord = SystemEventsCoordinator(hass, host, api_port, api_password)
     firmware_coord = FirmwareUpdateCoordinator(
         hass, host, api_port, api_password, article_number
+    )
+
+    async def _daily_firmware_check(_now) -> None:
+        await firmware_coord.async_request_refresh()
+
+    entry.async_on_unload(
+        async_track_time_change(hass, _daily_firmware_check, hour=0, minute=0, second=0)
     )
 
     await modbus_coord.async_config_entry_first_refresh()

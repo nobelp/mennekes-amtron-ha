@@ -245,3 +245,10 @@ def test_entity_unique_id_and_device_info(integration, monkeypatch):
     assert entity._attr_device_info["identifiers"] == {("mennekes_amtron", "abc")}
     assert entity.installed_version == "1.6.48"
     assert entity.latest_version == "1.6.49"
+
+
+def test_firmware_coordinator_has_no_interval(integration, monkeypatch):
+    module = import_module(f"{integration.__name__}.coordinator")
+    hass = SimpleNamespace(config=SimpleNamespace(currency="EUR"))
+    coordinator = module.FirmwareUpdateCoordinator(hass, "192.0.2.10", 80, "pw", "1347111205")
+    assert coordinator.update_interval is None

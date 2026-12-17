@@ -8,27 +8,24 @@ Alle wesentlichen Änderungen an diesem Projekt. Versionierung nach
 
 ---
 
-## [2.5.0-beta.1] - 2026-12-17
+## [2.5.0-beta.2] - 2026-12-17
 
-Die Firmware-Version der Wallbox wird jetzt in Home Assistant angezeigt. Der Benutzer sieht die installierte ComBoard-Version, die neueste verfügbare Version, ob ein Update kritisch ist und wann zuletzt nach Updates gesucht wurde. Ein Update wird nur gemeldet, wenn die Artikelnummer der Wallbox mit der des Updates kompatibel ist (Issue [#19](https://github.com/nobelp/mennekes-amtron-ha/issues/19)).
+Tägliche Firmware-Prüfung um 00:00 Ortszeit, Dashboard-Karte mit Firmware installiert/verfügbar/Status/letzte Prüfung und Integration installiert/verfügbar inkl. Beta; Übersetzungen state_attributes (hassfest).
 
-*The wallbox firmware version is now shown in Home Assistant. The user sees the installed ComBoard version, the latest available version, whether an update is critical, and when updates were last checked. An update is only reported if the wallbox's article number is compatible with the update (issue [#19](https://github.com/nobelp/mennekes-amtron-ha/issues/19)).*
+*Daily firmware check at 00:00 local time, dashboard card with firmware installed/available/status/last check and integration installed/available incl. beta; state_attributes translations (hassfest).*
 
 > **Nach dem Update:** Home Assistant neu starten.
 >
 > *After the update: restart Home Assistant.*
 
-### Hinzugefügt / Added
-
-- Neue Entität `update.mennekes_amtron_firmware` zeigt ComBoard-Version und verfügbare Updates. *New entity `update.mennekes_amtron_firmware` shows the ComBoard version and available updates.*
-- Neue Taste `button.mennekes_amtron_check_firmware_update` löst manuell die Suche nach Updates aus. *New button `button.mennekes_amtron_check_firmware_update` triggers manual update search.*
-- `update.mennekes_amtron_firmware` hat das Attribut `automatic_update` (String, z. B. `"None"`), `is_critical` (bool), `release_date` (ISO 8601), `last_check` (ISO 8601), `hmi_version` und `baseboard_version`. *`update.mennekes_amtron_firmware` has attributes `automatic_update` (string, e.g. `"None"`), `is_critical` (bool), `release_date` (ISO 8601), `last_check` (ISO 8601), `hmi_version`, and `baseboard_version`.*
-- Dashboard-Einträge für Update-Entität und Update-Check-Button in den Karten **Daten & Integration**. *Dashboard entries for update entity and update check button in the **Data & Integration** cards.*
-- Keine Installation aus Home Assistant — die API-Endpunkte `/Update/configuration`, `/Update/upload` und `/Update/install` werden nicht aufgerufen. *No installation from Home Assistant — the API endpoints `/Update/configuration`, `/Update/upload` and `/Update/install` are not called.*
-
 ### Geändert / Changed
 
-- `FirmwareUpdateCoordinator` ruft zuerst `/Update/check` auf (Online-Suche), danach `/Update` (installierte Versionen) und wertet `compatibleArticles` gegen die Artikelnummer der Wallbox aus. *`FirmwareUpdateCoordinator` first calls `/Update/check` (online search), then `/Update` (installed versions) and matches `compatibleArticles` against the wallbox's article number.*
+- `FirmwareUpdateCoordinator`: kein 24-h-Intervall ab HA-Start mehr, sondern tägliche Prüfung um 00:00 Ortszeit (plus einmal beim Start). *`FirmwareUpdateCoordinator`: no 24 h interval from HA startup anymore, but daily check at 00:00 local time (plus once at startup).*
+- Dashboard-Karte **Daten & Integration** mit Firmware-Informationen: installiert, verfügbar, Status, letzte Prüfung, Button zum manuellen Suchen; Integration installiert/verfügbar inkl. Beta (HACS/Pre-release). *Dashboard card **Data & Integration** with firmware information: installed, available, status, last check, button for manual search; integration installed/available incl. beta (HACS/pre-release).*
+
+### Behoben / Fixed
+
+- Übersetzungen: `state_attributes` als Mapping statt einfacher Strings (hassfest-Prüfung). *Translations: `state_attributes` as mapping instead of simple strings (hassfest validation).*
 
 ---
 

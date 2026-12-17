@@ -35,6 +35,11 @@ class DataUpdateCoordinator:
         pass
 
 
+def async_track_time_change(hass, action, *, hour, minute, second):
+    """Stand-in that returns a function to cancel the tracker."""
+    return lambda: None
+
+
 class FakeStore:
     """In-memory stand-in for homeassistant.helpers.storage.Store; files live per key."""
 
@@ -208,6 +213,10 @@ def load_integration(monkeypatch) -> types.ModuleType:
             "homeassistant.exceptions", ConfigEntryAuthFailed=ConfigEntryAuthFailed
         ),
         "homeassistant.helpers": _module("homeassistant.helpers"),
+        "homeassistant.helpers.event": _module(
+            "homeassistant.helpers.event",
+            async_track_time_change=async_track_time_change,
+        ),
         "homeassistant.helpers.update_coordinator": _module(
             "homeassistant.helpers.update_coordinator",
             DataUpdateCoordinator=DataUpdateCoordinator,

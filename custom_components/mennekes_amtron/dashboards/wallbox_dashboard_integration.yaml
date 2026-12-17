@@ -284,20 +284,53 @@ views:
       name: Kommunikations-Timeout
     - entity: switch.mennekes_amtron_pause_charging
       name: Ladevorgang pausieren
-  - type: entities
-    title: Daten & Integration
-    icon: mdi:information-outline
-    entities:
-    - entity: button.mennekes_amtron_refresh_charging_history
-      name: Ladehistorie abrufen
-    - entity: sensor.mennekes_amtron_sessions_summary
-      name: Ladehistorie
-    - entity: sensor.mennekes_amtron_known_vehicles
-      name: Zugeordnete Fahrzeuge
+    - type: entities
+      title: Daten & Integration
+      icon: mdi:information-outline
+      entities:
+      - entity: button.mennekes_amtron_refresh_charging_history
+        name: Ladehistorie abrufen
+      - entity: sensor.mennekes_amtron_sessions_summary
+        name: Ladehistorie
+      - entity: sensor.mennekes_amtron_known_vehicles
+        name: Zugeordnete Fahrzeuge
+    - type: section
+      label: Firmware Ladestation
+    - type: attribute
+      entity: update.mennekes_amtron_firmware
+      attribute: installed_version
+      name: Firmware installiert
+      icon: mdi:chip
+    - type: attribute
+      entity: update.mennekes_amtron_firmware
+      attribute: latest_version
+      name: Firmware verfügbar
+      icon: mdi:cloud-download-outline
     - entity: update.mennekes_amtron_firmware
-      name: Firmware
+      name: Firmware-Update
+    - type: attribute
+      entity: update.mennekes_amtron_firmware
+      attribute: last_check
+      name: Letzte Prüfung
+      icon: mdi:calendar-clock
     - entity: button.mennekes_amtron_check_firmware_update
-      name: Nach Firmware-Update suchen
+      name: Jetzt nach Firmware suchen
+    - type: section
+      label: Integration
+    - type: attribute
+      entity: update.mennekes_amtron_wallbox_update
+      attribute: installed_version
+      name: Integration installiert
+      icon: mdi:puzzle
+    - type: attribute
+      entity: update.mennekes_amtron_wallbox_update
+      attribute: latest_version
+      name: Integration verfügbar (inkl. Beta)
+      icon: mdi:puzzle-plus
+    - entity: update.mennekes_amtron_wallbox_update
+      name: Integration-Update
+    - entity: switch.mennekes_amtron_wallbox_pre_release
+      name: Beta-Versionen anzeigen
   - type: markdown
     title: Strompreis & Intervall
     content: 'Strompreis und Aktualisierungsintervall werden über die Integration gepflegt:

@@ -21,7 +21,8 @@ Funktionen:
 - **Systemereignisse** der Wallbox mit Filter nach Level, Event-ID und Freitext
 - **Fahrzeugzuordnung** per RFID direkt in der Integration, ohne Scripts oder Dateien
 - **Steuerung**: HEMS-Limit, Safe Current, Ladepause
-- **Firmware-Update-Entität**:zeigt ComBoard-Version und verfügbare Updates
+- **Firmware-Update-Entität**: zeigt ComBoard-Version und verfügbare Updates, tägliche Prüfung um 00:00
+- **Beta-Versionen** der Integration werden in HACS angezeigt, wenn die Entität „Pre-release“ (switch.mennekes_amtron_wallbox_pre_release) aktiviert ist; HACS zeigt die neueste Beta nur, wenn sie neuer ist als die letzte offizielle Version.
 - **Dashboard** mit vier Reitern, wird mitgeliefert
 
 > Diese Seite beschreibt den **automatisierten Weg**: HACS, Konfigurationsdialog, Dashboard
