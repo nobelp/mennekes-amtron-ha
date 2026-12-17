@@ -1,11 +1,3 @@
-# Wallbox-Dashboard, Variante 2 — ausschliesslich auf die Entitaeten der Integration gemappt.
-# Benoetigt keine Template-Sensoren, Helfer oder Python-Scripts des YAML-Teils und zeigt
-# deshalb keine "Entitaet nicht gefunden"-Karten.
-#
-# Einrichtung: Dashboard mit der URL dashboard-wallbox anlegen, dann diesen Inhalt im
-# Rohkonfigurationseditor einfuegen. Anleitung: siehe README.md.
-#
-# Vollversion mit Systemereignis-Filter und Fahrzeugzuordnung: wallbox_dashboard.yaml
 title: Mennekes AMTRON Wallbox (Integration)
 icon: mdi:ev-station
 views:
@@ -134,7 +126,8 @@ views:
     content: '{% set months = state_attr(''sensor.mennekes_amtron_sessions_summary'',''monthly_summary'')
       %}
 
-      {% set cur = state_attr(''sensor.mennekes_amtron_sessions_summary'',''currency'') or '''' %}
+      {% set cur = state_attr(''sensor.mennekes_amtron_sessions_summary'',''currency'')
+      or '''' %}
 
       {% if months %}
 
@@ -142,14 +135,15 @@ views:
 
       |---|---:|---:|
 
-      {% for m in months %}| {{ m.month }} | {{ ''%.1f'' | format(m.kwh) }} | {{ ''%.2f'' | format(m.cost)
-      }} |
+      {% for m in months %}| {{ m.month }} | {{ ''%.1f'' | format(m.kwh) }} | {{ ''%.2f''
+      | format(m.cost) }} |
 
       {% endfor %}
 
       {% else %}
 
-      *Noch keine Daten — die Ladehistorie wird stündlich über die REST-API der Wallbox geholt.*
+      *Noch keine Daten — die Ladehistorie wird stündlich über die REST-API der Wallbox
+      geholt.*
 
       {% endif %}'
   - type: markdown
@@ -157,7 +151,8 @@ views:
     content: '{% set totals = state_attr(''sensor.mennekes_amtron_sessions_summary'',''vehicle_totals'')
       %}
 
-      {% set cur = state_attr(''sensor.mennekes_amtron_sessions_summary'',''currency'') or '''' %}
+      {% set cur = state_attr(''sensor.mennekes_amtron_sessions_summary'',''currency'')
+      or '''' %}
 
       {% if totals %}
 
@@ -165,8 +160,8 @@ views:
 
       |---|---:|---:|
 
-      {% for name, v in totals.items() %}| {{ name }} | {{ ''%.1f'' | format(v.kwh) }} | {{ ''%.2f'' |
-      format(v.cost) }} |
+      {% for name, v in totals.items() %}| {{ name }} | {{ ''%.1f'' | format(v.kwh)
+      }} | {{ ''%.2f'' | format(v.cost) }} |
 
       {% endfor %}
 
@@ -177,9 +172,11 @@ views:
       {% endif %}'
   - type: markdown
     title: Letzte Ladevorgänge
-    content: '{% set sessions = state_attr(''sensor.mennekes_amtron_sessions_summary'',''sessions'') %}
+    content: '{% set sessions = state_attr(''sensor.mennekes_amtron_sessions_summary'',''sessions'')
+      %}
 
-      {% set cur = state_attr(''sensor.mennekes_amtron_sessions_summary'',''currency'') or '''' %}
+      {% set cur = state_attr(''sensor.mennekes_amtron_sessions_summary'',''currency'')
+      or '''' %}
 
       {% if sessions %}
 
@@ -187,8 +184,9 @@ views:
 
       |---|---|---:|---:|
 
-      {% for s in sessions[:20] %}| {{ s.start[:16] | replace(''T'','' '') }} | {{ s.vehicle }} | {{ ''%.2f''
-      | format(s.energy_kwh) }} | {{ ''%.2f'' | format(s.cost) }} |
+      {% for s in sessions[:20] %}| {{ s.start[:16] | replace(''T'','' '') }} | {{
+      s.vehicle }} | {{ ''%.2f'' | format(s.energy_kwh) }} | {{ ''%.2f'' | format(s.cost)
+      }} |
 
       {% endfor %}
 
@@ -223,17 +221,20 @@ views:
         name: Beschreibung
   - type: markdown
     title: Systemereignisse
-    content: "{% set events = state_attr('sensor.mennekes_amtron_system_events','events') %}\n{% set level\
-      \ = states('select.mennekes_amtron_event_level_filter') %}\n{% set evid = states('select.mennekes_amtron_event_id_filter')\
-      \ %}\n{% set needle = states('text.mennekes_amtron_event_search') | lower %}\n{% set skip = ['All',\
-      \ 'unknown', 'unavailable', ''] %}\n{% if events %}\n{% set ns = namespace(rows=[]) %}\n{% for e\
-      \ in events %}\n{% if (level in skip or e.level == level)\n   and (evid in skip or e.event_id ==\
-      \ evid)\n   and (needle in skip or needle in e.description | lower) %}\n{% set ns.rows = ns.rows\
-      \ + [e] %}\n{% endif %}\n{% endfor %}\n**{{ ns.rows | length }}** von {{ events | length }} geladenen\
-      \ Ereignissen (Wallbox insgesamt: {{ states('sensor.mennekes_amtron_system_events') }})\n\n| Zeit\
-      \ | Level | Event-ID | Beschreibung |\n|---|---|---|---|\n{% for e in ns.rows[:40] %}| {{ e.timestamp[:19]\
-      \ | replace('T',' ') }} | {{ e.level }} | {{ e.event_id }} | {{ e.description }} |\n{% endfor %}\n\
-      {% else %}\n*Noch keine Daten - Button Aktualisieren druecken.*\n{% endif %}"
+    content: "{% set events = state_attr('sensor.mennekes_amtron_system_events','events')\
+      \ %}\n{% set level = states('select.mennekes_amtron_event_level_filter') %}\n\
+      {% set evid = states('select.mennekes_amtron_event_id_filter') %}\n{% set needle\
+      \ = states('text.mennekes_amtron_event_search') | lower %}\n{% set skip = ['All',\
+      \ 'unknown', 'unavailable', ''] %}\n{% if events %}\n{% set ns = namespace(rows=[])\
+      \ %}\n{% for e in events %}\n{% if (level in skip or e.level == level)\n   and\
+      \ (evid in skip or e.event_id == evid)\n   and (needle in skip or needle in\
+      \ e.description | lower) %}\n{% set ns.rows = ns.rows + [e] %}\n{% endif %}\n\
+      {% endfor %}\n**{{ ns.rows | length }}** von {{ events | length }} geladenen\
+      \ Ereignissen (Wallbox insgesamt: {{ states('sensor.mennekes_amtron_system_events')\
+      \ }})\n\n| Zeit | Level | Event-ID | Beschreibung |\n|---|---|---|---|\n{% for\
+      \ e in ns.rows[:40] %}| {{ e.timestamp[:19] | replace('T',' ') }} | {{ e.level\
+      \ }} | {{ e.event_id }} | {{ e.description }} |\n{% endfor %}\n{% else %}\n\
+      *Noch keine Daten - Button Aktualisieren druecken.*\n{% endif %}"
 - title: Konfiguration
   path: wallbox-config
   icon: mdi:cog
@@ -250,11 +251,14 @@ views:
       name: Zuweisen
   - type: markdown
     title: Bekannte Fahrzeuge
-    content: '{% set v = state_attr(''sensor.mennekes_amtron_known_vehicles'',''vehicles'') %}
+    content: '{% set v = state_attr(''sensor.mennekes_amtron_known_vehicles'',''vehicles'')
+      %}
 
-      {% set totals = state_attr(''sensor.mennekes_amtron_known_vehicles'',''vehicle_totals'') %}
+      {% set totals = state_attr(''sensor.mennekes_amtron_known_vehicles'',''vehicle_totals'')
+      %}
 
-      {% set cur = state_attr(''sensor.mennekes_amtron_known_vehicles'',''currency'') or '''' %}
+      {% set cur = state_attr(''sensor.mennekes_amtron_known_vehicles'',''currency'')
+      or '''' %}
 
       {% if v %}
 
@@ -262,8 +266,9 @@ views:
 
       |---|---|---:|---:|
 
-      {% for rfid, name in v.items() %}{% set t = (totals or {}).get(name, {}) %}| `{{ rfid }}` | {{ name
-      }} | {{ ''%.1f'' | format(t.get(''kwh'', 0)) }} | {{ ''%.2f'' | format(t.get(''cost'', 0)) }} |
+      {% for rfid, name in v.items() %}{% set t = (totals or {}).get(name, {}) %}|
+      `{{ rfid }}` | {{ name }} | {{ ''%.1f'' | format(t.get(''kwh'', 0)) }} | {{
+      ''%.2f'' | format(t.get(''cost'', 0)) }} |
 
       {% endfor %}
 
@@ -284,16 +289,16 @@ views:
       name: Kommunikations-Timeout
     - entity: switch.mennekes_amtron_pause_charging
       name: Ladevorgang pausieren
-    - type: entities
-      title: Daten & Integration
-      icon: mdi:information-outline
-      entities:
-      - entity: button.mennekes_amtron_refresh_charging_history
-        name: Ladehistorie abrufen
-      - entity: sensor.mennekes_amtron_sessions_summary
-        name: Ladehistorie
-      - entity: sensor.mennekes_amtron_known_vehicles
-        name: Zugeordnete Fahrzeuge
+  - type: entities
+    title: Daten & Integration
+    icon: mdi:information-outline
+    entities:
+    - entity: button.mennekes_amtron_refresh_charging_history
+      name: Ladehistorie abrufen
+    - entity: sensor.mennekes_amtron_sessions_summary
+      name: Ladehistorie
+    - entity: sensor.mennekes_amtron_known_vehicles
+      name: Zugeordnete Fahrzeuge
     - type: section
       label: Firmware Ladestation
     - type: attribute
@@ -333,10 +338,12 @@ views:
       name: Beta-Versionen anzeigen
   - type: markdown
     title: Strompreis & Intervall
-    content: 'Strompreis und Aktualisierungsintervall werden über die Integration gepflegt:
+    content: 'Strompreis und Aktualisierungsintervall werden über die Integration
+      gepflegt:
 
 
       **Einstellungen → Geräte & Dienste → Mennekes AMTRON → Konfigurieren**
 
 
-      Die Ladehistorie wird nur auf Knopfdruck abgerufen — der Button oben löst sie aus.'
+      Die Ladehistorie wird nur auf Knopfdruck abgerufen — der Button oben löst sie
+      aus.'
