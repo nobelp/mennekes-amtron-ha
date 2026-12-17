@@ -10,13 +10,27 @@ Alle wesentlichen Änderungen an diesem Projekt. Versionierung nach
 
 ## [2.5.0-beta.3] - 2026-12-17
 
-Systemereignisse behalten bei Timeout den letzten Stand, Attribute last_success und stale, Hinweis im Dashboard; Persistierung bewusst nicht.
+Systemereignisse bleiben bei einem Timeout der Wallbox sichtbar (Issue [#18](https://github.com/nobelp/mennekes-amtron-ha/issues/18)).
 
-*System events keep the last state on timeout, last_success and stale attributes, note in dashboard; persistence intentionally not implemented.*
+*System events stay visible when the wallbox times out (issue [#18](https://github.com/nobelp/mennekes-amtron-ha/issues/18)).*
 
 > **Nach dem Update:** Home Assistant neu starten.
 >
 > *After the update: restart Home Assistant.*
+
+### Geändert / Changed
+
+- Antwortet die Wallbox nicht, behält **System Events** die zuletzt gelesenen Ereignisse statt `unavailable` zu werden, und im Log erscheint eine Warnung. Nur ohne bisherigen Stand bleibt der Sensor `unavailable`. Der Stand wird nicht auf Disk gespeichert, nach einem Neustart zählt der erste erfolgreiche Abruf. *If the wallbox does not answer, **System Events** keeps the last read events instead of becoming `unavailable`, and a warning is logged. Only without a previous state does the sensor stay `unavailable`. The state is not stored on disk, after a restart the first successful read counts.*
+- Neue Attribute `last_success` (Zeitpunkt des letzten erfolgreichen Abrufs) und `stale` (true, solange ein alter Stand angezeigt wird). *New attributes `last_success` (time of the last successful read) and `stale` (true while an old state is shown).*
+- Dashboard Systemereignisse: Zeile "Letzter erfolgreicher Abruf" und Hinweis, wenn die Wallbox nicht erreichbar ist. *System events dashboard: row "Letzter erfolgreicher Abruf" and a note when the wallbox is unreachable.*
+
+### Ansicht / View
+
+Firmware und Integration in Home Assistant (Dashboard wallbox-config, Karte "Daten & Integration", seit 2.5.0-beta.2):
+
+*Firmware and integration in Home Assistant (dashboard wallbox-config, card "Daten & Integration", since 2.5.0-beta.2):*
+
+![Karte Daten und Integration mit installierter und verfügbarer Firmware, Update-Status und Integrationsversion inklusive Beta](docs/images/ha-firmware-integration-card.png)
 
 ## [2.5.0-beta.2] - 2026-12-17
 

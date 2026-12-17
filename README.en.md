@@ -18,7 +18,7 @@ Features:
 
 - **Real-time monitoring** via Modbus TCP: charging status, voltage, current, power, energy
 - **Charging history** via REST API: sessions, costs — fetched on button press
-- **System events**: Keep last state on timeout with `last_success` and `stale` attribute, note in dashboard of the wallbox, filtered by level, event ID and free text
+- **System events** of the wallbox, filtered by level, event ID and free text. On a timeout the last state stays visible (attributes `last_success` and `stale`).
 - **Vehicle mapping** by RFID inside the integration, no scripts or files
 - **Control**: HEMS limit, safe current, charging pause
 - **Firmware update entity**: shows ComBoard version and available updates, daily check at 00:00
