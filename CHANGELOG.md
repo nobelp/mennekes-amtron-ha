@@ -8,6 +8,16 @@ Alle wesentlichen Änderungen an diesem Projekt. Versionierung nach
 
 ---
 
+## [2.5.0-beta.3] - 2026-12-17
+
+Systemereignisse behalten bei Timeout den letzten Stand, Attribute last_success und stale, Hinweis im Dashboard; Persistierung bewusst nicht.
+
+*System events keep the last state on timeout, last_success and stale attributes, note in dashboard; persistence intentionally not implemented.*
+
+> **Nach dem Update:** Home Assistant neu starten.
+>
+> *After the update: restart Home Assistant.*
+
 ## [2.5.0-beta.2] - 2026-12-17
 
 Tägliche Firmware-Prüfung um 00:00 Ortszeit, Dashboard-Karte mit Firmware installiert/verfügbar/Status/letzte Prüfung und Integration installiert/verfügbar inkl. Beta; Übersetzungen state_attributes (hassfest).

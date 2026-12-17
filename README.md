@@ -18,7 +18,7 @@ Funktionen:
 
 - **Echtzeit-Monitoring** via Modbus TCP: Ladestatus, Spannung, Strom, Leistung, Energie
 - **Ladehistorie** via REST API: Sessions, Kosten — Abruf auf Knopfdruck
-- **Systemereignisse** der Wallbox mit Filter nach Level, Event-ID und Freitext
+- **Systemereignisse**: Behalten bei Timeout den letzten Stand mit `last_success` und `stale`-Attribut, Hinweis im Dashboard der Wallbox mit Filter nach Level, Event-ID und Freitext
 - **Fahrzeugzuordnung** per RFID direkt in der Integration, ohne Scripts oder Dateien
 - **Steuerung**: HEMS-Limit, Safe Current, Ladepause
 - **Firmware-Update-Entität**: zeigt ComBoard-Version und verfügbare Updates, tägliche Prüfung um 00:00

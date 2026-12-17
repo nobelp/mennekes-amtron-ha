@@ -207,6 +207,11 @@ views:
       entities:
       - entity: sensor.mennekes_amtron_system_events
         name: Einträge
+      - type: attribute
+        entity: sensor.mennekes_amtron_system_events
+        attribute: last_success
+        name: Letzter erfolgreicher Abruf
+        icon: mdi:clock-check-outline
       - entity: button.mennekes_amtron_refresh_system_events
         name: Aktualisieren
     - type: entities

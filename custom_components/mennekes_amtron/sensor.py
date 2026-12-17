@@ -396,6 +396,8 @@ class SystemEventsSensor(CoordinatorEntity[SystemEventsCoordinator], SensorEntit
             "fetched": data.get("fetched", 0),
             "levels": data.get("levels", []),
             "event_ids": data.get("event_ids", []),
+            "last_success": data.get("last_success"),
+            "stale": data.get("stale", False),
         }
 
 

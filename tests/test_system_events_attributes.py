@@ -33,3 +33,9 @@ def test_every_unrecorded_attribute_is_one_the_sensor_provides(sensor_class):
     provided = set(sensor.extra_state_attributes)
 
     assert sensor_class._unrecorded_attributes <= provided
+
+
+def test_last_success_and_stale_not_in_unrecorded_attributes(sensor_class):
+    """Verify last_success and stale are NOT in _unrecorded_attributes."""
+    assert "last_success" not in sensor_class._unrecorded_attributes
+    assert "stale" not in sensor_class._unrecorded_attributes

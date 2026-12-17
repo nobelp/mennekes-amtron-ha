@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import aiohttp
@@ -458,6 +458,7 @@ class SystemEventsCoordinator(WallboxApiCoordinator):
         self, hass: HomeAssistant, host: str, api_port: int, password: str
     ) -> None:
         super().__init__(hass, f"{DOMAIN}_events", host, api_port, password)
+        self._last_data: dict[str, Any] | None = None
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
@@ -465,13 +466,21 @@ class SystemEventsCoordinator(WallboxApiCoordinator):
                 timeout=aiohttp.ClientTimeout(total=60)
             ) as session:
                 token = await authenticate_installer(session, self._base_url, self._password)
-                return await self._fetch_events(session, token)
+                data = await self._fetch_events(session, token)
+            data["last_success"] = datetime.now(timezone.utc).isoformat()
+            data["stale"] = False
+            self._last_data = data
+            return data
         except InvalidCredentials as err:
             raise ConfigEntryAuthFailed("Installer password was rejected") from err
-        except UpdateFailed:
-            raise
         except Exception as err:
-            raise UpdateFailed(f"System events API error: {err}") from err
+            if self._last_data is not None:
+                _LOGGER.warning(
+                    "System events not refreshed (%r), keeping the last %d events",
+                    err, len(self._last_data["events"]),
+                )
+                return {**self._last_data, "stale": True}
+            raise UpdateFailed(f"System events API error: {err!r}") from err
 
     async def _fetch_events(
         self, session: aiohttp.ClientSession, token: str
