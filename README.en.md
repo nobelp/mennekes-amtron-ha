@@ -132,7 +132,7 @@ No restart required.
 |---|---|---|
 | Overview | `/dashboard-wallbox/wallbox-main` | Status, current or last charging session, energy, power, voltage & current, read-only limits |
 | History | `/dashboard-wallbox/wallbox-history` | Totals, monthly table, consumption per vehicle, recent sessions, refresh button |
-| System events | `/dashboard-wallbox/wallbox-systemlogs` | Wallbox event list filtered by level, event ID and free text |
+| System events | `/dashboard-wallbox/wallbox-systemlogs` | Wallbox event list filtered by level, event ID and free text; shows `last_success` and `stale` attributes |
 | Configuration | `/dashboard-wallbox/wallbox-config` | RFID mapping, known vehicles, HEMS limit, safe current, timeout, charging pause |
 
 The second shipped file, `wallbox_dashboard.yaml`, is the **full version** with system-event

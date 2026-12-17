@@ -135,7 +135,7 @@ erscheinen keine Karten mit «Entität nicht gefunden». Ein Neustart ist nicht 
 |---|---|---|
 | Übersicht | `/dashboard-wallbox/wallbox-main` | Status, aktuelle bzw. letzte Ladesession, Energie, Leistung, Spannung & Strom, gelesene Limits |
 | History | `/dashboard-wallbox/wallbox-history` | Summen, Monatstabelle, Verbrauch je Fahrzeug, letzte Ladevorgänge, Abruf-Button |
-| Systemereignisse | `/dashboard-wallbox/wallbox-systemlogs` | Ereignisliste der Wallbox mit Filter nach Level, Event-ID und Freitext |
+| Systemereignisse | `/dashboard-wallbox/wallbox-systemlogs` | Ereignisliste der Wallbox mit Filter nach Level, Event-ID und Freitext; zeigt `last_success` und `stale` an |
 | Konfiguration | `/dashboard-wallbox/wallbox-config` | RFID-Zuordnung, bekannte Fahrzeuge, HEMS-Limit, Safe Current, Timeout, Ladepause |
 
 Die zweite mitgelieferte Datei `wallbox_dashboard.yaml` ist die **Vollversion** mit

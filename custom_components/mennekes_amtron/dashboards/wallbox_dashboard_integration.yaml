@@ -226,7 +226,10 @@ views:
         name: Beschreibung
   - type: markdown
     title: Systemereignisse
-    content: "{% set events = state_attr('sensor.mennekes_amtron_system_events','events')\
+    content: "{% set stale = state_attr('sensor.mennekes_amtron_system_events','stale')\
+      \ %}\n{% if stale %}\n⚠️ *Hinweis: Die Systemereignisse sind veraltet (letzter\
+      \ Abruf: {{ state_attr('sensor.mennekes_amtron_system_events','last_success')\
+      \ }}). Die Wallbox ist nicht erreichbar.*\n\n{% endif %}\n{% set events = state_attr('sensor.mennekes_amtron_system_events','events')\
       \ %}\n{% set level = states('select.mennekes_amtron_event_level_filter') %}\n\
       {% set evid = states('select.mennekes_amtron_event_id_filter') %}\n{% set needle\
       \ = states('text.mennekes_amtron_event_search') | lower %}\n{% set skip = ['All',\
