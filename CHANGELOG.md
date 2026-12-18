@@ -10,25 +10,28 @@ Alle wesentlichen Änderungen an diesem Projekt. Versionierung nach
 
 ## [2.5.0] - 2026-12-18
 
-**Systemereignisse beim Timeout** (Issue [#18](https://github.com/nobelp/mennekes-amtron-ha/issues/18)):
-- **System Events** behalten bei Timeout den letzten Stand statt `unavailable` zu werden. Warnung im Log, kein Disk-Persistierung.
-- Neue Attribute `last_success` (Zeitpunkt des letzten erfolgreichen Abrufs) und `stale` (true, solange alter Stand angezeigt wird).
-- Dashboard: Zeile "Letzter erfolgreicher Abruf" und Warnhinweis bei Erreichbarkeitsproblemen.
+Die Firmware der Wallbox erscheint als Update-Entität in Home Assistant (Issue [#19](https://github.com/nobelp/mennekes-amtron-ha/issues/19)), und die Systemereignisse bleiben bei einem Timeout der Wallbox sichtbar (Issue [#18](https://github.com/nobelp/mennekes-amtron-ha/issues/18)). Enthält alles aus 2.5.0-beta.1 bis 2.5.0-beta.3.
 
-**Firmware-Update-Unterstützung** (Issue [#19](https://github.com/nobelp/mennekes-amtron-ha/issues/19), seit 2.5.0-beta.1):
-- Neue Entität `update.mennekes_amtron_firmware` zeigt ComBoard-Version und verfügbare Updates.
-- Neue Taste `button.mennekes_amtron_check_firmware_update` für manuelle Updatesuche.
-- Dashboard-Karte **Daten & Integration** mit Firmware-Informationen: installiert, verfügbar, Status, letzte Prüfung; Integration version inkl. Beta.
+*The wallbox firmware shows up as an update entity in Home Assistant (issue [#19](https://github.com/nobelp/mennekes-amtron-ha/issues/19)), and the system events stay visible when the wallbox times out (issue [#18](https://github.com/nobelp/mennekes-amtron-ha/issues/18)). Contains everything from 2.5.0-beta.1 to 2.5.0-beta.3.*
 
-**Ladehistorie** (Issue [#16], [#17], seit 2.4.0):
-- Historie vollständig lesen, in Home Assistant speichern, inkrementell abrufen.
-- Sessions dauerhaft in `.storage/` gespeichert, auch bei Wallbox-Ausfall sichtbar.
-
----
-
-> **Nach dem Update:** Home Assistant neu starten.
+> **Nach dem Update:** Home Assistant neu starten. Ein selbst angepasstes Dashboard wird nicht automatisch geändert, die neue Karte steht in `dashboards/wallbox_dashboard_integration.yaml`.
 >
-> *After the update: restart Home Assistant.*
+> *After the update: restart Home Assistant. A dashboard you customised yourself is not changed automatically, the new card is in `dashboards/wallbox_dashboard_integration.yaml`.*
+
+### Hinzugefügt / Added
+
+- **Firmware-Update-Entität:** zeigt die installierte ComBoard-Version und, falls für die Artikelnummer der Wallbox freigegeben, die verfügbare Version mit Release-Notes. Nur Anzeige: Die Integration installiert nichts, das Update wird weiterhin in der Weboberfläche der Wallbox gestartet. *Firmware update entity: shows the installed ComBoard version and, if released for the article number of the wallbox, the available version with release notes. Display only: the integration installs nothing, the update is still started in the web interface of the wallbox.*
+- Prüfung täglich um 00:00 Ortszeit und einmal beim Start, dazu die Taste **Check firmware update**. *Check daily at 00:00 local time and once at startup, plus the button **Check firmware update**.*
+- Dashboard-Karte **Daten & Integration**: Firmware installiert und verfügbar, Update-Status, letzte Prüfung, installierte und verfügbare Integrationsversion inklusive Beta. Eine Beta erscheint nur, wenn der HACS-Schalter "Pre-release" an ist und sie neuer ist als die letzte offizielle Version. *Dashboard card **Daten & Integration**: firmware installed and available, update status, last check, installed and available integration version including beta. A beta only shows up when the HACS switch "Pre-release" is on and it is newer than the last official version.*
+- Neue Attribute `last_success` und `stale` am Sensor **System Events**. *New attributes `last_success` and `stale` on the **System Events** sensor.*
+
+### Geändert / Changed
+
+- Antwortet die Wallbox nicht, behält **System Events** die zuletzt gelesenen Ereignisse statt `unavailable` zu werden, und im Log erscheint eine Warnung. Nur ohne bisherigen Stand bleibt der Sensor `unavailable`. Der Stand wird nicht auf Disk gespeichert. Das Dashboard zeigt "Letzter erfolgreicher Abruf" und einen Hinweis, wenn die Wallbox nicht erreichbar ist. *If the wallbox does not answer, **System Events** keeps the last read events instead of becoming `unavailable`, and a warning is logged. Only without a previous state does the sensor stay `unavailable`. The state is not stored on disk. The dashboard shows "Letzter erfolgreicher Abruf" and a note when the wallbox is unreachable.*
+
+### Behoben / Fixed
+
+- Übersetzungen der Attribute im Format, das hassfest verlangt. *Attribute translations in the format hassfest requires.*
 
 ### Ansicht / View
 
