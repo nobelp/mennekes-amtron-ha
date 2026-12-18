@@ -8,29 +8,35 @@ Alle wesentlichen Änderungen an diesem Projekt. Versionierung nach
 
 ---
 
-## [2.5.0-beta.3] - 2026-12-17
+## [2.5.0] - 2026-12-18
 
-Systemereignisse bleiben bei einem Timeout der Wallbox sichtbar (Issue [#18](https://github.com/nobelp/mennekes-amtron-ha/issues/18)).
+**Systemereignisse beim Timeout** (Issue [#18](https://github.com/nobelp/mennekes-amtron-ha/issues/18)):
+- **System Events** behalten bei Timeout den letzten Stand statt `unavailable` zu werden. Warnung im Log, kein Disk-Persistierung.
+- Neue Attribute `last_success` (Zeitpunkt des letzten erfolgreichen Abrufs) und `stale` (true, solange alter Stand angezeigt wird).
+- Dashboard: Zeile "Letzter erfolgreicher Abruf" und Warnhinweis bei Erreichbarkeitsproblemen.
 
-*System events stay visible when the wallbox times out (issue [#18](https://github.com/nobelp/mennekes-amtron-ha/issues/18)).*
+**Firmware-Update-Unterstützung** (Issue [#19](https://github.com/nobelp/mennekes-amtron-ha/issues/19), seit 2.5.0-beta.1):
+- Neue Entität `update.mennekes_amtron_firmware` zeigt ComBoard-Version und verfügbare Updates.
+- Neue Taste `button.mennekes_amtron_check_firmware_update` für manuelle Updatesuche.
+- Dashboard-Karte **Daten & Integration** mit Firmware-Informationen: installiert, verfügbar, Status, letzte Prüfung; Integration version inkl. Beta.
+
+**Ladehistorie** (Issue [#16], [#17], seit 2.4.0):
+- Historie vollständig lesen, in Home Assistant speichern, inkrementell abrufen.
+- Sessions dauerhaft in `.storage/` gespeichert, auch bei Wallbox-Ausfall sichtbar.
+
+---
 
 > **Nach dem Update:** Home Assistant neu starten.
 >
 > *After the update: restart Home Assistant.*
 
-### Geändert / Changed
-
-- Antwortet die Wallbox nicht, behält **System Events** die zuletzt gelesenen Ereignisse statt `unavailable` zu werden, und im Log erscheint eine Warnung. Nur ohne bisherigen Stand bleibt der Sensor `unavailable`. Der Stand wird nicht auf Disk gespeichert, nach einem Neustart zählt der erste erfolgreiche Abruf. *If the wallbox does not answer, **System Events** keeps the last read events instead of becoming `unavailable`, and a warning is logged. Only without a previous state does the sensor stay `unavailable`. The state is not stored on disk, after a restart the first successful read counts.*
-- Neue Attribute `last_success` (Zeitpunkt des letzten erfolgreichen Abrufs) und `stale` (true, solange ein alter Stand angezeigt wird). *New attributes `last_success` (time of the last successful read) and `stale` (true while an old state is shown).*
-- Dashboard Systemereignisse: Zeile "Letzter erfolgreicher Abruf" und Hinweis, wenn die Wallbox nicht erreichbar ist. *System events dashboard: row "Letzter erfolgreicher Abruf" and a note when the wallbox is unreachable.*
-
 ### Ansicht / View
 
-Firmware und Integration in Home Assistant (Dashboard wallbox-config, Karte "Daten & Integration", seit 2.5.0-beta.2):
+Firmware und Integration in Home Assistant (Dashboard wallbox-config, Karte "Daten & Integration"):
 
-*Firmware and integration in Home Assistant (dashboard wallbox-config, card "Daten & Integration", since 2.5.0-beta.2):*
+*Firmware and integration in Home Assistant (dashboard wallbox-config, card "Daten & Integration"):*
 
-![Karte Daten und Integration mit installierter und verfügbarer Firmware, Update-Status und Integrationsversion inklusive Beta](docs/images/ha-firmware-integration-card.png)
+![Karte Daten und Integration mit installierter und verfügbarer Firmware, Update-Status und Integrationsversion](docs/images/ha-firmware-integration-card.png)
 
 ## [2.5.0-beta.2] - 2026-12-17
 
